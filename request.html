@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Request Service | EliFix IT</title>
+  <meta name="description" content="Request computer repair or tech support from EliFix IT.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="container nav">
+    <a class="brand" href="index.html">EliFix <span>IT</span></a>
+    <nav>
+      <a href="index.html#services">Services</a>
+      <a href="index.html#how-it-works">How It Works</a>
+      <a href="request.html">Request Service</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="form-hero">
+  <div class="container form-wrap">
+    <div class="form-intro">
+      <p class="eyebrow">Service Request</p>
+      <h1>Tell me what’s going on.</h1>
+      <p>Fill out a few details about your device. I’ll review the request before any work is accepted or performed.</p>
+    </div>
+
+    <form class="service-form" action="https://formspree.io/f/xeaqqjay" method="POST">
+      <input type="hidden" name="_subject" value="New EliFix IT Service Request">
+
+      <div class="form-grid">
+        <label><span>Full Name *</span><input type="text" name="name" required></label>
+        <label><span>Email Address *</span><input type="email" name="email" required></label>
+        <label><span>Phone Number *</span><input type="tel" name="phone" required></label>
+
+        <label><span>Service Needed *</span>
+          <select name="service" id="service" required>
+            <option value="">Choose a service</option>
+            <option>MacBook Screen Replacement</option>
+            <option>Computer Troubleshooting</option>
+            <option>New Computer Setup</option>
+            <option>Software / OS Help</option>
+            <option>Wi-Fi / Home Tech</option>
+            <option>Account / Security Setup</option>
+            <option>Other</option>
+          </select>
+        </label>
+
+        <label><span>Device Brand & Model *</span><input type="text" name="device" placeholder="Example: MacBook Air A1932" required></label>
+        <label><span>Serial Number</span><input type="text" name="serial" placeholder="Optional"></label>
+      </div>
+
+      <label class="full-field"><span>Describe the problem *</span><textarea name="issue" rows="6" required></textarea></label>
+
+      <div id="screen-fields" class="screen-fields">
+        <h2>MacBook Screen Replacement</h2>
+        <label><span>Do you already have the replacement display?</span>
+          <select name="replacement_display">
+            <option value="">Choose one</option>
+            <option>Yes</option>
+            <option>No</option>
+          </select>
+        </label>
+        <label><span>Where did you purchase it?</span><input type="text" name="part_source"></label>
+        <label class="full-field"><span>Part number or listing</span><input type="text" name="part_listing" placeholder="Part number, listing title, or URL"></label>
+      </div>
+
+      <div class="agreements">
+        <label class="check-row">
+          <input type="checkbox" name="customer_part_acknowledgment" value="Agreed" required>
+          <span>I understand that the $50 MacBook screen replacement price covers installation labor only. I am responsible for providing a compatible replacement display. EliFix IT is not responsible for defects, quality issues, incompatibility, or failure of customer-supplied parts.</span>
+        </label>
+
+        <label class="check-row">
+          <input type="checkbox" name="data_acknowledgment" value="Agreed" required>
+          <span>I understand that EliFix IT does not provide backup or data recovery services. I am responsible for backing up important data before service and understand that hardware or software service can carry a risk of data loss.</span>
+        </label>
+
+        <label class="check-row">
+          <input type="checkbox" name="authorization" value="Agreed" required>
+          <span>I authorize EliFix IT to inspect and troubleshoot the device described above. Any repair work or additional charges will be confirmed with me before being performed.</span>
+        </label>
+      </div>
+
+      <button class="btn primary submit-btn" type="submit">Send Service Request</button>
+      <p class="small-note">Submitting this form does not guarantee that EliFix IT will accept the repair.</p>
+    </form>
+  </div>
+</section>
+</main>
+
+<footer><div class="container footer-content"><p>© 2026 EliFix IT. Local tech support made simple.</p></div></footer>
+
+<script>
+const service = document.getElementById('service');
+const screenFields = document.getElementById('screen-fields');
+function toggleScreenFields() {
+  screenFields.style.display = service.value === 'MacBook Screen Replacement' ? 'grid' : 'none';
+}
+service.addEventListener('change', toggleScreenFields);
+toggleScreenFields();
+</script>
+</body>
+</html>
