@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Request Service | EliFix IT</title>
-  <meta name="description" content="Request computer repair or tech support from EliFix IT.">
+  <meta name="description" content="Request console cleaning, computer repair or tech support from EliFix IT.">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -39,6 +39,10 @@
         <label><span>Service Needed *</span>
           <select name="service" id="service" required>
             <option value="">Choose a service</option>
+            <option>PS5 Deep Cleaning</option>
+            <option>PS5 SSD Installation</option>
+            <option>Desktop PC Cleaning</option>
+            <option>Computer Hardware Upgrades</option>
             <option>MacBook Screen Replacement</option>
             <option>Computer Troubleshooting</option>
             <option>New Computer Setup</option>
@@ -49,31 +53,34 @@
           </select>
         </label>
 
-        <label><span>Device Brand & Model *</span><input type="text" name="device" placeholder="Example: MacBook Air A1932" required></label>
+        <label><span>Device Brand & Model *</span><input type="text" name="device" id="device" placeholder="Example: PS5 CFI-1015A" required></label>
         <label><span>Serial Number</span><input type="text" name="serial" placeholder="Optional"></label>
       </div>
 
-      <label class="full-field"><span>Describe the problem *</span><textarea name="issue" rows="6" required></textarea></label>
+      <label class="full-field"><span>Describe the requested service or problem *</span><textarea name="issue" rows="6" required></textarea></label>
 
-      <div id="screen-fields" class="screen-fields">
-        <h2>MacBook Screen Replacement</h2>
-        <label><span>Do you already have the replacement display?</span>
-          <select name="replacement_display">
-            <option value="">Choose one</option>
-            <option>Yes</option>
-            <option>No</option>
-          </select>
-        </label>
-        <label><span>Where did you purchase it?</span><input type="text" name="part_source"></label>
-        <label class="full-field"><span>Part number or listing</span><input type="text" name="part_listing" placeholder="Part number, listing title, or URL"></label>
+      <div id="clean-fields" class="screen-fields" hidden>
+        <h2>PS5 cleaning information</h2>
+        <label><span>Reason for cleaning</span><select name="cleaning_reason"><option value="">Choose one</option><option>Routine maintenance</option><option>Loud fan</option><option>Overheating</option><option>Unexpected shutdowns</option><option>Visible dust buildup</option><option>Other</option></select></label>
+        <label><span>Has the console been opened before?</span><select name="previous_opening"><option value="">Choose one</option><option>Yes</option><option>No</option><option>Unsure</option></select></label>
       </div>
-
+      <div id="screen-fields" class="screen-fields" hidden>
+        <h2>MacBook screen replacement</h2>
+        <label><span>Do you have the replacement display?</span><select name="replacement_display"><option value="">Choose one</option><option>Yes</option><option>No</option></select></label>
+        <label><span>Where did you purchase it?</span><input name="part_source"></label>
+        <label class="full-field"><span>Part number or listing</span><input name="part_listing"></label>
+      </div>
+      <div id="ssd-fields" class="screen-fields" hidden>
+        <h2>PS5 SSD installation</h2>
+        <label><span>Do you have the SSD?</span><select name="ssd_owned"><option value="">Choose one</option><option>Yes</option><option>No</option></select></label>
+        <label><span>SSD model or listing</span><input name="ssd_model"></label>
+      </div>
+      <div class="form-grid full-field">
+        <label><span>Preferred appointment day</span><select name="preferred_day"><option value="">Choose one</option><option>Friday</option><option>Saturday</option><option>Flexible</option></select></label>
+        <label><span>How did you hear about EliFix IT?</span><select name="referral_source"><option value="">Choose one</option><option>Google</option><option>Craigslist</option><option>Business card or flyer</option><option>Friend or family</option><option>Yelp</option><option>Other</option></select></label>
+      </div>
       <div class="agreements">
-        <label class="check-row">
-          <input type="checkbox" name="customer_part_acknowledgment" value="Agreed" required>
-          <span>I understand that the $50 MacBook screen replacement price covers installation labor only. I am responsible for providing a compatible replacement display. EliFix IT is not responsible for defects, quality issues, incompatibility, or failure of customer-supplied parts.</span>
-        </label>
-
+        <label id="parts-ack" class="check-row" hidden><input type="checkbox" name="customer_part_acknowledgment" value="Agreed" disabled><span>I understand that labor-only pricing does not include parts. I am responsible for providing compatible parts; customer-supplied part defects or incompatibility are not covered by the labor price.</span></label>
         <label class="check-row">
           <input type="checkbox" name="data_acknowledgment" value="Agreed" required>
           <span>I understand that EliFix IT does not provide backup or data recovery services. I am responsible for backing up important data before service and understand that hardware or software service can carry a risk of data loss.</span>
@@ -81,12 +88,12 @@
 
         <label class="check-row">
           <input type="checkbox" name="authorization" value="Agreed" required>
-          <span>I authorize EliFix IT to inspect and troubleshoot the device described above. Any repair work or additional charges will be confirmed with me before being performed.</span>
+          <span>I understand that this request is not a confirmed appointment. Any inspection, service or additional charges will be confirmed with me before work begins.</span>
         </label>
       </div>
 
       <button class="btn primary submit-btn" type="submit">Send Service Request</button>
-      <p class="small-note">Submitting this form does not guarantee that EliFix IT will accept the repair.</p>
+      <p class="small-note">Submitting this form does not guarantee acceptance. Do not include passwords or other sensitive account information. Your request is sent through Formspree.</p>
     </form>
   </div>
 </section>
@@ -96,12 +103,26 @@
 
 <script>
 const service = document.getElementById('service');
-const screenFields = document.getElementById('screen-fields');
-function toggleScreenFields() {
-  screenFields.style.display = service.value === 'MacBook Screen Replacement' ? 'grid' : 'none';
+const preset = new URLSearchParams(location.search).get('service');
+if ([...service.options].some(o => o.value === preset)) service.value = preset;
+function toggleFields() {
+  const value = service.value;
+  const groups = {'clean-fields': value === 'PS5 Deep Cleaning', 'screen-fields': value === 'MacBook Screen Replacement', 'ssd-fields': value === 'PS5 SSD Installation'};
+  for (const [id, active] of Object.entries(groups)) {
+    const group = document.getElementById(id);
+    group.hidden = !active;
+    group.querySelectorAll('input, select, textarea').forEach(field => field.disabled = !active);
+  }
+  const ack = document.getElementById('parts-ack');
+  const active = ['MacBook Screen Replacement','PS5 SSD Installation','Computer Hardware Upgrades'].includes(value);
+  ack.hidden = !active;
+  const check = ack.querySelector('input');
+  check.disabled = !active; check.required = active;
+  if (!active) check.checked = false;
+  document.getElementById('device').placeholder = value.startsWith('PS5') ? 'Example: PS5 CFI-1015A' : 'Example: MacBook Air A1932';
 }
-service.addEventListener('change', toggleScreenFields);
-toggleScreenFields();
+service.addEventListener('change', toggleFields);
+toggleFields();
 </script>
 </body>
 </html>
